@@ -23,7 +23,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install Google GenAI SDK
-        run: pip install google-generativeai
+        run: pip install google-genai
 
       - name: Run AI QA Agent
         env:
@@ -37,41 +37,49 @@ jobs:
           import subprocess
           import json
           import urllib.request
-          import google.generativeai as genai
+          from google import genai
 
-          # Configure Gemini
-          genai.configure(api_key=os.environ["GEMINI_API_KEY"])
-          model = genai.GenerativeModel("gemini-1.5-flash")
+          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
-          # Get the git diff of the PR
+          # Get PR diff
           try:
               diff = subprocess.check_output(["git", "diff", "origin/main...HEAD"]).decode("utf-8")
-          except:
-              diff = "No code changes detected."
+          except Exception:
+              diff = subprocess.check_output(["git", "diff", "HEAD~1...HEAD"]).decode("utf-8")
+
+          if not diff.strip():
+              diff = "No code diff detected."
 
           prompt = f"""
-          You are a Senior QA Automation Architect. Review the following code diff:
-          
+          You are a Senior QA Automation Architect. Review this code diff from a Pull Request:
+
           {diff}
 
           Provide a concise review with:
-          1. ⚠️ Potential Bugs & Edge Cases.
-          2. 🧪 Recommended Test Cases.
+          1. ⚠️ Potential Bugs & Edge Cases (boundary values, negative logic, missing validations)
+          2. 🧪 Recommended Test Cases before merging
           """
 
-          response = model.generate_content(prompt)
+          response = client.models.generate_content(
+              model="gemini-2.5-flash-lite",
+              contents=prompt,
+          )
           review_comment = response.text
 
-          # Post to GitHub
+          # Post the QA review comment back to the PR
           repo = os.environ["REPO_NAME"]
           pr_num = os.environ["PR_NUMBER"]
           token = os.environ["GITHUB_TOKEN"]
 
           url = f"https://api.github.com/repos/{repo}/issues/{pr_num}/comments"
-          headers = {"Authorization": f"token {token}", "Content-Type": "application/json"}
+          headers = {
+              "Authorization": f"token {token}",
+              "Accept": "application/vnd.github.v3+json",
+              "Content-Type": "application/json"
+          }
           data = json.dumps({"body": f"### 🤖 AI QA Agent Review\n\n{review_comment}"}).encode("utf-8")
 
           req = urllib.request.Request(url, data=data, headers=headers)
           with urllib.request.urlopen(req) as resp:
-              print(f"Success! Status: {resp.status}")
+              print(f"Success! Review posted. Status: {resp.status}")
           EOF
