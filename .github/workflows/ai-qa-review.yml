@@ -56,17 +56,28 @@ jobs:
           {diff}
 
           Provide a concise review with:
-          1. ⚠️ Potential Bugs & Edge Cases (boundary values, negative logic, missing validations)
+          1. ⚠️ Potential Bugs & Edge Cases
           2. 🧪 Recommended Test Cases before merging
           """
 
-          response = client.models.generate_content(
-              model="gemini-3.5-flash-lite",
-              contents=prompt,
-          )
-          review_comment = response.text
+          # Auto-select the first working flash model available to this key
+          candidates = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
+          review_comment = None
 
-          # Post the QA review comment back to the PR
+          for mod in candidates:
+              try:
+                  print(f"Trying model: {mod}...")
+                  response = client.models.generate_content(model=mod, contents=prompt)
+                  review_comment = response.text
+                  print(f"Successfully generated review with {mod}!")
+                  break
+              except Exception as e:
+                  print(f"Failed with {mod}: {e}")
+
+          if not review_comment:
+              review_comment = "⚠️ Automated QA Alert: The diff could not be processed by the LLM endpoint."
+
+          # Post to PR comments
           repo = os.environ["REPO_NAME"]
           pr_num = os.environ["PR_NUMBER"]
           token = os.environ["GITHUB_TOKEN"]
@@ -81,5 +92,5 @@ jobs:
 
           req = urllib.request.Request(url, data=data, headers=headers)
           with urllib.request.urlopen(req) as resp:
-              print(f"Success! Review posted. Status: {resp.status}")
+              print(f"Success! Status: {resp.status}")
           EOF
