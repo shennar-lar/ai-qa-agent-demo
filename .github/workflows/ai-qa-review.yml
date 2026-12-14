@@ -39,8 +39,7 @@ jobs:
           import urllib.request
           from google import genai
 
-          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options={'api_version': 'v1beta'})
           # Get the git diff of the PR
           try:
               diff = subprocess.check_output(["git", "diff", "origin/main...HEAD"]).decode("utf-8")
