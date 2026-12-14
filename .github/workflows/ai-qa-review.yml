@@ -1,0 +1,29 @@
+name: AI QA Code Reviewer
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  qa_review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run AI QA Review
+        uses: anc95/ChatGPT-Action@v1.0.17
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_MODEL: gpt-4o-mini # Fast and cheap
+          PROMPT: |
+            You are a Senior QA Automation Architect reviewing a Pull Request.
+            Analyze the code changes in this PR and comment back with:
+            1. Potential edge cases or boundary issues the developer missed.
+            2. Any missing negative test scenarios.
+            3. Suggestions for unit or integration tests that should be added before merging.
+            Be concise, direct, and actionable.
