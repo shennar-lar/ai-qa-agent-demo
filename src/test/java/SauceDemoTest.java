@@ -10,7 +10,8 @@ public class SauceDemoTest {
     public void purchaseCheapestItem() {
         try (Playwright playwright = Playwright.create()) {
             Browser browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions().setHeadless(false));
+                    new BrowserType.LaunchOptions().setHeadless(
+                            Boolean.parseBoolean(System.getProperty("headless", "false"))));
             try {
                 Page page = browser.newPage();
                 page.navigate("https://www.saucedemo.com/");
@@ -44,7 +45,8 @@ public class SauceDemoTest {
     public void lockedOutUserCannotLogIn() {
         try (Playwright playwright = Playwright.create()) {
             Browser browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions().setHeadless(false));
+                    new BrowserType.LaunchOptions().setHeadless(
+                            Boolean.parseBoolean(System.getProperty("headless", "false"))));
             try {
                 Page page = browser.newPage();
                 page.navigate("https://www.saucedemo.com/");
