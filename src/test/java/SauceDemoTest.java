@@ -39,4 +39,26 @@ public class SauceDemoTest {
             }
         }
     }
+
+    @Test
+    public void lockedOutUserCannotLogIn() {
+        try (Playwright playwright = Playwright.create()) {
+            Browser browser = playwright.chromium().launch(
+                    new BrowserType.LaunchOptions().setHeadless(false));
+            try {
+                Page page = browser.newPage();
+                page.navigate("https://www.saucedemo.com/");
+
+                page.locator("[data-test='username']").fill("locked_out_user");
+                page.locator("[data-test='password']").fill("secret_sauce");
+                page.locator("[data-test='login-button']").click();
+
+                Assert.assertEquals(
+                        page.locator("[data-test='error']").textContent(),
+                        "Epic sadface: Sorry, this user has been locked out.");
+            } finally {
+                browser.close();
+            }
+        }
+    }
 }
