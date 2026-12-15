@@ -38,3 +38,26 @@ The agent intercepts code changes and posts actionable QA feedback:
 3. The runner extracts the git diff between the target branch and the PR branch.
 4. The diff is passed to the AI QA Agent instructed with Senior QA Architect heuristics.
 5. The agent formulates structured review notes and posts them directly back to the PR via the GitHub REST API.
+
+
+## 🎭 Part 2: AI-Assisted E2E UI Automation (Java + Playwright + TestNG)
+
+In addition to the CI/CD PR review agent, this repository includes live end-to-end browser tests generated and refined using an AI coding agent directly inside IntelliJ IDEA.
+
+### What It Tests (`src/test/java/SauceDemoTest.java`)
+- **Target App:** `https://www.saucedemo.com/`
+- **Covered Flow:**
+  1. Log in with standard test credentials
+  2. Sort inventory items by price (low to high)
+  3. Add the cheapest item to the shopping cart
+  4. Complete checkout and assert the order confirmation message
+
+### UI Test Tech Stack
+- **Language & Build:** Java, Maven (`pom.xml`)
+- **Browser Automation:** Microsoft Playwright (`1.65.2`)
+- **Test Runner & Assertions:** TestNG (`7.10.2`)
+
+### How to Run Locally
+1. Clone the repo and open it in **IntelliJ IDEA**.
+2. Reload Maven dependencies from `pom.xml`.
+3. Open `src/test/java/SauceDemoTest.java` and click the green **Run** arrow next to `purchaseCheapestItem()` *(Playwright automatically downloads Chromium on the first run)*.
