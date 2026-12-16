@@ -61,3 +61,9 @@ In addition to the CI/CD PR review agent, this repository includes live end-to-e
 1. Clone the repo and open it in **IntelliJ IDEA**.
 2. Reload Maven dependencies from `pom.xml`.
 3. Open `src/test/java/SauceDemoTest.java` and click the green **Run** arrow next to `purchaseCheapestItem()` *(Playwright automatically downloads Chromium on the first run)*.
+
+### 🧠 AI Failure Triage & Non-Destructive Remediation Architecture
+This framework enforces structured, human-in-the-loop AI workflows using repository-level constraints (`AGENTS.md`) and specialized agent playbooks:
+- **Deterministic Root-Cause Taxonomy:** Classifies execution failures into mutually exclusive states (`FUNCTIONAL_REGRESSION`, `DOM_SELECTOR_DRIFT`, `TRANSIENT_FLAKINESS`) via Playwright `TimeoutError` vs. TestNG `AssertionError` boundary analysis.
+- **Assertion Invariance Guardrails:** Strictly prohibits mutating or weakening verification contracts (`Assert.*`) during locator remediation to prevent masking real application defects.
+- **Semantic Locator Equivalence:** Constrains automated selector updates to matching ARIA roles, functional intent, and container scope, requiring PR diff inspection prior to merge.
